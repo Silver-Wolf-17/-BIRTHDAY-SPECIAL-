@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>For You, Pratyusha 🌼</title>
+  <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,600;1,400;1,600&family=Nunito:wght@300;400;600&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --cream:  #fbf4e6;
+      --warm:   #f5e8cc;
+      --terra:  #c4704a;
+      --rose:   #c9706e;
+      --brown:  #6b3f2a;
+      --gold:   #d4a043;
+      --text:   #4a2e1a;
+      --muted:  #9a7055;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--cream);
+      font-family: 'Nunito', sans-serif;
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── FLOATING PARTICLES ── */
+    #leaf-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2rem;
+      z-index: 1;
+      background: radial-gradient(ellipse at 50% 40%, rgba(212,160,67,0.12) 0%, transparent 70%);
+    }
+
+    .to-line {
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0;
+      animation: fadeIn 1s 0.3s forwards;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-name {
+      font-family: 'Lora', serif;
+      font-size: clamp(3.5rem, 12vw, 8rem);
+      font-style: italic;
+      font-weight: 600;
+      color: var(--brown);
+      line-height: 1;
+      opacity: 0;
+      animation: riseUp 1.2s 0.5s cubic-bezier(0.16,1,0.3,1) forwards;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-poem {
+      font-family: 'Lora', serif;
+      font-size: clamp(0.95rem, 2.5vw, 1.2rem);
+      font-style: italic;
+      color: var(--terra);
+      line-height: 2;
+      opacity: 0;
+      animation: fadeIn 1.2s 1.2s forwards;
+      margin-bottom: 2.5rem;
+    }
+
+    .ornament {
+      color: var(--gold);
+      font-size: 1.2rem;
+      letter-spacing: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s 1.8s forwards;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ── ENVELOPE BUTTON ── */
+    .env-wrap {
+      opacity: 0;
+      animation: fadeIn 1s 2.1s forwards;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    #env-btn {
+      font-size: 3rem;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0.8rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatSoft 3s ease-in-out infinite;
+      transition: transform 0.2s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    #env-btn:hover { transform: scale(1.12) rotate(-5deg); }
+    #env-btn:active { transform: scale(0.94); }
+
+    .env-hint {
+      font-size: 0.6rem;
+      letter-spacing: 0.2em;
+      color: rgba(106,63,42,0.35);
+      text-transform: uppercase;
+    }
+
+    /* ── SCROLL CUE ── */
+    .scroll-cue {
+      position: absolute;
+      bottom: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0;
+      animation: fadeIn 1s 2.8s forwards;
+    }
+    .scroll-cue span { font-size: 0.55rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--muted); opacity: 0.5; }
+    .scroll-cue .dot { width: 5px; height: 5px; border-radius: 50%; background: var(--gold); animation: dropBounce 1.8s 3s ease-in-out infinite; }
+
+    /* ── VERSE SECTIONS ── */
+    .verse-section {
+      position: relative;
+      z-index: 1;
+      padding: 4rem 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .verse-card {
+      max-width: 560px;
+      width: 100%;
+      background: white;
+      border-radius: 20px;
+      padding: 3rem 2.5rem;
+      box-shadow: 0 12px 40px rgba(180,100,60,0.08), 0 2px 8px rgba(180,100,60,0.06);
+      position: relative;
+      border-left: 3px solid var(--gold);
+    }
+
+    .verse-tag {
+      font-size: 0.6rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      display: block;
+    }
+
+    .verse-card h2 {
+      font-family: 'Lora', serif;
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--brown);
+      margin-bottom: 1.5rem;
+    }
+
+    .verse {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      line-height: 2.1;
+      color: var(--terra);
+    }
+
+    .verse span {
+      display: block;
+    }
+
+    .verse-note {
+      margin-top: 1.5rem;
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.9rem;
+      line-height: 1.8;
+      color: var(--muted);
+      font-weight: 300;
+    }
+
+    /* ── WISHES ── */
+    .wishes-section {
+      position: relative;
+      z-index: 1;
+      padding: 0 1.5rem 4rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .wishes-inner {
+      max-width: 560px;
+      width: 100%;
+    }
+
+    .wishes-title {
+      font-family: 'Lora', serif;
+      font-size: 1.3rem;
+      font-style: italic;
+      color: var(--brown);
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .wish-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 1.2rem;
+      padding: 1.4rem 1.2rem;
+      border-radius: 14px;
+      background: white;
+      margin-bottom: 0.9rem;
+      box-shadow: 0 4px 16px rgba(180,100,60,0.06);
+      transition: transform 0.25s ease;
+    }
+
+    .wish-row:hover { transform: translateX(6px); }
+
+    .wish-row .w-icon { font-size: 1.6rem; flex-shrink: 0; }
+
+    .wish-row .w-text { flex: 1; }
+
+    .wish-row .w-title {
+      font-family: 'Lora', serif;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--brown);
+      margin-bottom: 0.2rem;
+    }
+
+    .wish-row .w-line {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 0.88rem;
+      color: var(--terra);
+      line-height: 1.6;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position: relative;
+      z-index: 1;
+      text-align: center;
+      padding: 3.5rem 1rem 4rem;
+      background: linear-gradient(to top, rgba(212,160,67,0.1) 0%, transparent 100%);
+    }
+
+    footer .f-verse {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: clamp(1rem, 3vw, 1.4rem);
+      color: var(--terra);
+      line-height: 2;
+      margin-bottom: 1.5rem;
+    }
+
+    footer .f-sign {
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--muted);
+      text-transform: uppercase;
+      opacity: 0.6;
+    }
+
+    /* ── SECRET MODAL ── */
+    #gift-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9998;
+      background: rgba(50, 20, 5, 0.7);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+
+    #gift-overlay.open { opacity: 1; visibility: visible; }
+
+    #gift-modal {
+      background: var(--cream);
+      border-radius: 24px;
+      max-width: 420px;
+      width: 100%;
+      padding: 3rem 2.5rem 2.5rem;
+      text-align: center;
+      box-shadow: 0 32px 80px rgba(100,40,10,0.35);
+      border: 1px solid rgba(212,160,67,0.25);
+      transform: scale(0.8) translateY(30px);
+      transition: transform 0.45s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    #gift-overlay.open #gift-modal { transform: scale(1) translateY(0); }
+
+    .g-icon-big { font-size: 3rem; display: block; margin-bottom: 1.2rem; }
+
+    #gift-modal h3 {
+      font-family: 'Lora', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      color: var(--brown);
+      margin-bottom: 1.5rem;
+    }
+
+    .secret-verse {
+      font-family: 'Lora', serif;
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--terra);
+      line-height: 2.1;
+      margin-bottom: 1.4rem;
+    }
+
+    .secret-verse span { display: block; }
+
+    .secret-note {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.8;
+      font-weight: 300;
+    }
+
+    #gift-close {
+      margin-top: 2rem;
+      padding: 0.75rem 2rem;
+      border-radius: 100px;
+      border: 1.5px solid var(--terra);
+      background: transparent;
+      color: var(--terra);
+      font-family: 'Nunito', sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    #gift-close:hover { background: var(--terra); color: white; }
+
+    /* ── CONFETTI ── */
+    .petal-piece {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      border-radius: 50%;
+      animation: petalFall linear forwards;
+    }
+    @keyframes petalFall {
+      0%   { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(110vh) rotate(540deg); }
+    }
+
+    /* ── KEYFRAMES ── */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes riseUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes floatSoft {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-10px); }
+    }
+    @keyframes dropBounce {
+      0%, 100% { transform: translateY(0); opacity: 0.4; }
+      50%       { transform: translateY(5px); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="leaf-canvas"></canvas>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="to-line">✦ &nbsp; this page was made for you &nbsp; ✦</p>
+
+  <h1 class="hero-name">Pratyusha</h1>
+
+  <p class="hero-poem">
+    Happy birthday to someone I hold dear,<br/>
+    Someone whose smile makes everything clear.<br/>
+    I may not say it, I may not show,<br/>
+    But there's so much about you I want you to know.
+  </p>
+
+  <div class="ornament">✦ &nbsp; ✦ &nbsp; ✦</div>
+
+  <div class="env-wrap">
+    <button id="env-btn" aria-label="Open secret letter">💌</button>
+    <span class="env-hint">✦ &nbsp; open the letter &nbsp; ✦</span>
+  </div>
+
+  <div class="scroll-cue">
+    <span>read on</span>
+    <div class="dot"></div>
+  </div>
+</section>
+
+<!-- VERSE 1 -->
+<section class="verse-section">
+  <div class="verse-card">
+    <span class="verse-tag">✦ what I see in you</span>
+    <h2>You're different, and I mean that beautifully.</h2>
+    <div class="verse">
+      <span>You walk into a room without a sound,</span>
+      <span>Yet somehow you're the first one to be found.</span>
+      <span>You don't try to shine — you just do,</span>
+      <span>That's the rarest kind of magic — that's you.</span>
+    </div>
+    <p class="verse-note">
+      There are people in this world who leave a mark without even trying.
+      You're one of them. Every room you've been in has been a little better for it.
+    </p>
+  </div>
+</section>
+
+<!-- WISHES -->
+<section class="wishes-section">
+  <div class="wishes-inner">
+    <h2 class="wishes-title">My wishes for you, one by one —</h2>
+
+    <div class="wish-row">
+      <span class="w-icon">🌼</span>
+      <div class="w-text">
+        <div class="w-title">Joy that finds you</div>
+        <div class="w-line">Not the kind you chase — the kind that quietly wraps around you when you least expect it.</div>
+      </div>
+    </div>
+
+    <div class="wish-row">
+      <span class="w-icon">🕊️</span>
+      <div class="w-text">
+        <div class="w-title">Peace in your heart</div>
+        <div class="w-line">May every worry that kept you up at night finally, gently, let you go.</div>
+      </div>
+    </div>
+
+    <div class="wish-row">
+      <span class="w-icon">🌙</span>
+      <div class="w-text">
+        <div class="w-title">Dreams that stay</div>
+        <div class="w-line">The ones you've quietly kept to yourself — may this year be the one where they begin.</div>
+      </div>
+    </div>
+
+    <div class="wish-row">
+      <span class="w-icon">🎂</span>
+      <div class="w-text">
+        <div class="w-title">A birthday as beautiful as you</div>
+        <div class="w-line">Which honestly sets a very, very high bar.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- VERSE 2 -->
+<section class="verse-section" style="padding-top:0;">
+  <div class="verse-card">
+    <span class="verse-tag">✦ what I want to say</span>
+    <h2>The words I almost said, but kept.</h2>
+    <div class="verse">
+      <span>There's something I've carried, quiet and small,</span>
+      <span>A feeling I haven't quite said at all.</span>
+      <span>Not because it's heavy — it's actually light,</span>
+      <span>Like thinking of someone and smiling at night.</span>
+    </div>
+    <p class="verse-note">
+      Some feelings don't need a big announcement. They just sit warmly somewhere,
+      and remind you — quietly — that someone out there is a little more special than the rest.
+    </p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="f-verse">
+    Of all the faces, of all the days,<br/>
+    Yours is the one that quietly stays.<br/>
+    Happy Birthday, Pratyusha — today and always.<br/>
+    You are more loved than you know. 🌼
+  </div>
+  <p class="f-sign">written with warmth &nbsp;·&nbsp; meant from the heart</p>
+</footer>
+
+<!-- SECRET MODAL -->
+<div id="gift-overlay">
+  <div id="gift-modal">
+    <span class="g-icon-big">🌸</span>
+    <h3>Just for you. Don't show anyone.</h3>
+
+    <div class="secret-verse">
+      <span>I don't know how to say this out loud,</span>
+      <span>So I hide it here, away from the crowd.</span>
+      <span>You're someone I think about more than I should,</span>
+      <span>In a way that feels warm and quiet and good.</span>
+      <span>&nbsp;</span>
+      <span>I won't call it loud, I won't make it a scene,</span>
+      <span>But you're the most special person I've ever seen.</span>
+      <span>Happy Birthday — to the one who doesn't know,</span>
+      <span>How much light she carries wherever she goes. 🌼</span>
+    </div>
+
+    <p class="secret-note">
+      This is real. This is honest.<br/>You didn't need to find it — but I'm glad you did.
+    </p>
+
+    <button id="gift-close">carry it with you ✦</button>
+  </div>
+</div>
+
+<script>
+  /* ── leaf/petal canvas ── */
+  const canvas = document.getElementById('leaf-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H, dots = [];
+  const COLORS = ['#d4a043','#c4704a','#c9706e','#e8c88a','#f0d4a0'];
+
+  function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+
+  class Dot {
+    constructor() { this.reset(true); }
+    reset(init) {
+      this.x     = Math.random() * W;
+      this.y     = init ? Math.random() * H : -15;
+      this.r     = 3 + Math.random() * 5;
+      this.speed = 0.4 + Math.random() * 0.8;
+      this.drift = (Math.random() - 0.5) * 0.6;
+      this.angle = Math.random() * Math.PI * 2;
+      this.spin  = (Math.random() - 0.5) * 0.03;
+      this.color = COLORS[Math.floor(Math.random() * COLORS.length)];
+      this.alpha = 0.15 + Math.random() * 0.3;
+    }
+    update() {
+      this.y += this.speed; this.x += this.drift; this.angle += this.spin;
+      if (this.y > H + 15) this.reset(false);
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.fillStyle = this.color;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.angle);
+      ctx.beginPath();
+      ctx.ellipse(0, 0, this.r, this.r * 1.7, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  dots = Array.from({ length: 35 }, () => new Dot());
+  (function loop() {
+    ctx.clearRect(0, 0, W, H);
+    dots.forEach(d => { d.update(); d.draw(); });
+    requestAnimationFrame(loop);
+  })();
+
+  /* ── confetti burst ── */
+  const PC = ['#d4a043','#c4704a','#c9706e','#f5e8cc','#e8b870'];
+  function burst() {
+    for (let i = 0; i < 55; i++) {
+      const el = document.createElement('div');
+      el.className = 'petal-piece';
+      const s = 5 + Math.random() * 7;
+      el.style.cssText = `left:${Math.random()*100}vw;top:-10px;width:${s}px;height:${s}px;background:${PC[Math.floor(Math.random()*PC.length)]};animation-duration:${2.5+Math.random()*2}s;animation-delay:${Math.random()*0.6}s;`;
+      document.body.appendChild(el);
+      el.addEventListener('animationend', () => el.remove());
+    }
+  }
+
+  window.addEventListener('load', burst);
+
+  /* ── secret gift ── */
+  const overlay = document.getElementById('gift-overlay');
+  const envBtn  = document.getElementById('env-btn');
+  const closeBtn = document.getElementById('gift-close');
+
+  envBtn.addEventListener('click', function () {
+    overlay.classList.add('open');
+    burst();
+  });
+
+  closeBtn.addEventListener('click', function () {
+    overlay.classList.remove('open');
+  });
+
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+</script>
+</body>
+</html>
